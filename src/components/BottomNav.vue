@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Message, My } from '@nutui/icons-vue';
+import { Home, Message, My } from '@nutui/icons-vue';
 import { computed } from 'vue';
 
-type TabKey = 'chat' | 'mine';
+type TabKey = 'space' | 'chat' | 'mine';
 
 interface TabItem {
   key: TabKey;
@@ -19,6 +19,7 @@ const emit = defineEmits<{
 }>();
 
 const iconMap = {
+  space: Home,
   chat: Message,
   mine: My,
 } as const;
@@ -41,8 +42,8 @@ function beforeSwitch(_: unknown, next: string | number) {
       v-model="modelValue"
       safe-area-inset-bottom
       :placeholder="false"
-      active-color="#3B6FF5"
-      unactive-color="#8B95A7"
+      active-color="#2563EB"
+      unactive-color="#64748B"
       :before-switch="beforeSwitch"
     >
       <nut-tabbar-item
@@ -54,9 +55,9 @@ function beforeSwitch(_: unknown, next: string | number) {
         <template #icon="{ active }">
           <component
             :is="iconMap[item.key]"
-            :color="active ? '#3B6FF5' : '#8B95A7'"
-            width="18"
-            height="18"
+            :color="active ? '#2563EB' : '#94A3B8'"
+            width="22"
+            height="22"
           />
         </template>
       </nut-tabbar-item>

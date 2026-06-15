@@ -14,30 +14,21 @@ import {
   Fabulous,
   Link,
   Message,
+  Order,
   Photograph,
   PlayStart,
   Plus,
-  Refresh2,
   Search,
   Service,
-  Share,
   Top,
 } from '@nutui/icons-vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 type TerminalMode = 'cloud' | 'desktop';
 type ChatWorkMode = 'dialogue' | 'task';
-type StepStatus = 'waiting' | 'active' | 'done';
 type TaskStatus = 'running' | 'done';
 type ExpertCategory = 'all' | 'office' | 'sales' | 'finance' | 'legal';
 type MessageFeedback = 'liked' | 'disliked' | null;
-
-interface CloudStep {
-  id: string;
-  label: string;
-  estimate?: string;
-  status: StepStatus;
-}
 
 interface ScheduleItem {
   id: string;
@@ -162,8 +153,6 @@ const chatWorkModeOptions = [
 const mode = ref<TerminalMode>('desktop');
 const chatWorkMode = ref<ChatWorkMode>('dialogue');
 const draftMessage = ref('');
-const queuedMessage = ref('');
-const showCloudModal = ref(false);
 const showDesktopGuide = ref(false);
 const hasEnteredConversation = ref(false);
 const conversationTitle = ref('福小智');
@@ -185,6 +174,7 @@ const chatThreadRef = ref<HTMLElement | null>(null);
 const messageId = ref(0);
 const messages = ref<ChatMessage[]>([]);
 const showHistoryDrawer = ref(false);
+const activeHistoryMode = ref<TerminalMode>('desktop');
 
 const showTaskDrawer = ref(false);
 const taskNotice = ref<TaskNotice | null>(null);
@@ -317,20 +307,6 @@ const editingHistoryId = ref<string | null>(null);
 const historyRenameDraft = ref('');
 const pendingDeleteHistoryId = ref<string | null>(null);
 
-const steps = ref<CloudStep[]>([
-  { id: 'boot', label: '启动云端电脑', estimate: '预计 30s', status: 'waiting' },
-  { id: 'bind', label: '绑定账号启动智能助手', status: 'waiting' },
-  { id: 'wechat', label: '连接微信', status: 'waiting' },
-]);
-
-const progressText = computed(() => {
-  const activeStep = steps.value.find((step) => step.status === 'active');
-  if (activeStep) return `${activeStep.label}中...`;
-  if (steps.value.every((step) => step.status === 'done')) return '立即进入';
-  return '创建中...';
-});
-
-const canEnterCloud = computed(() => steps.value.every((step) => step.status === 'done'));
 const canSend = computed(() => draftMessage.value.trim().length > 0 || !!referencedFile.value);
 const speechSupported = computed(() => {
   if (typeof window === 'undefined') return false;
@@ -357,6 +333,7 @@ const processingTaskCount = computed(() => tasks.value.filter((task) => task.sta
 const activeTaskDetail = computed(() => tasks.value.find((task) => task.id === activeTaskDetailId.value) ?? null);
 const showFloatingTaskButton = computed(() => tasks.value.length > 0 && !showTaskDrawer.value);
 const showSendAction = computed(() => canSend.value && !isListening.value);
+const filteredHistoryItems = computed(() => historyItems.value.filter((item) => item.mode === activeHistoryMode.value));
 const pendingDeleteHistoryTitle = computed(() => {
   const item = historyItems.value.find((historyItem) => historyItem.id === pendingDeleteHistoryId.value);
   return item?.title ?? '';
@@ -371,7 +348,6 @@ const activeChatWorkModeOption = computed(
 );
 const isTaskWorkMode = computed(() => chatWorkMode.value === 'task');
 
-let stepTimers: number[] = [];
 const taskProgressTimers = new Map<string, number>();
 const taskFinishTimers = new Map<string, number>();
 
@@ -531,6 +507,7 @@ function clearReferencedFile() {
 function toggleHistoryDrawer() {
   showHistoryDrawer.value = !showHistoryDrawer.value;
   if (showHistoryDrawer.value) {
+    activeHistoryMode.value = mode.value;
     showTaskDrawer.value = false;
     activeHistoryActionId.value = null;
     pendingDeleteHistoryId.value = null;
@@ -570,15 +547,12 @@ function startNewConversation() {
   conversationTitle.value = '福小智';
   emit('title-change', conversationTitle.value);
   draftMessage.value = '';
-  queuedMessage.value = '';
   messages.value = [];
   selectedSkill.value = null;
   isScheduleSelected.value = false;
   showComposerTools.value = false;
   showMentionPopup.value = false;
-  showCloudModal.value = false;
   activeTaskDetailId.value = null;
-  resetSteps();
 }
 
 function openHistoryConversation(item: ChatHistoryItem) {
@@ -599,7 +573,6 @@ function openHistoryConversation(item: ChatHistoryItem) {
   conversationTitle.value = item.title;
   emit('title-change', conversationTitle.value);
   draftMessage.value = '';
-  queuedMessage.value = '';
   selectedSkill.value = null;
   isScheduleSelected.value = false;
   showComposerTools.value = false;
@@ -615,8 +588,13 @@ function openHistoryActions(itemId: string) {
   cancelHistoryRename();
 }
 
-function historyModeLabel(itemMode: TerminalMode) {
-  return itemMode === 'cloud' ? '云端' : '电脑';
+function setActiveHistoryMode(nextMode: TerminalMode) {
+  if (activeHistoryMode.value === nextMode) return;
+
+  activeHistoryMode.value = nextMode;
+  activeHistoryActionId.value = null;
+  pendingDeleteHistoryId.value = null;
+  cancelHistoryRename();
 }
 
 function startHistoryLongPress(itemId: string) {
@@ -877,9 +855,7 @@ function handleSend() {
   }
 
   if (mode.value === 'cloud' && !hasEnteredConversation.value) {
-    queuedMessage.value = message;
-    showCloudSetup();
-    return;
+    hasEnteredConversation.value = true;
   }
 
   dispatchMessage(message);
@@ -904,60 +880,6 @@ async function copyDesktopDownloadUrl() {
     await navigator.clipboard?.writeText(desktopDownloadUrl);
   } catch {
     // Clipboard can be unavailable in embedded webviews; the URL remains visible.
-  }
-}
-
-function showCloudSetup() {
-  resetSteps();
-  showCloudModal.value = true;
-
-  stepTimers = [
-    window.setTimeout(() => activateStep(0), 180),
-    window.setTimeout(() => completeStep(0), 1450),
-    window.setTimeout(() => activateStep(1), 1560),
-    window.setTimeout(() => completeStep(1), 2780),
-    window.setTimeout(() => activateStep(2), 2890),
-    window.setTimeout(() => {
-      completeStep(2);
-      enterConversation();
-    }, 4100),
-  ];
-}
-
-function resetSteps() {
-  clearStepTimers();
-  steps.value = [
-    { id: 'boot', label: '启动云端电脑', estimate: '预计 30s', status: 'waiting' },
-    { id: 'bind', label: '绑定账号启动智能助手', estimate: '预计 20s', status: 'waiting' },
-    { id: 'wechat', label: '连接微信', estimate: '预计 10s', status: 'waiting' },
-  ];
-}
-
-function activateStep(index: number) {
-  steps.value = steps.value.map((step, currentIndex) => ({
-    ...step,
-    status:
-      currentIndex < index ? 'done' : currentIndex === index ? 'active' : 'waiting',
-  }));
-}
-
-function completeStep(index: number) {
-  steps.value = steps.value.map((step, currentIndex) => ({
-    ...step,
-    status: currentIndex <= index ? 'done' : 'waiting',
-  }));
-}
-
-function enterConversation() {
-  if (!canEnterCloud.value) return;
-
-  showCloudModal.value = false;
-  hasEnteredConversation.value = true;
-
-  if (queuedMessage.value) {
-    dispatchMessage(queuedMessage.value);
-    queuedMessage.value = '';
-    draftMessage.value = '';
   }
 }
 
@@ -1077,22 +999,6 @@ async function copyAssistantMessage(message: ChatMessage) {
   } catch {
     // Clipboard can be unavailable in some embedded webviews; the message remains visible.
   }
-}
-
-function retryAssistantMessage(messageIndex: number) {
-  const previousUserMessage = [...messages.value]
-    .slice(0, messageIndex)
-    .reverse()
-    .find((message) => message.role === 'user' && message.type === 'text');
-
-  if (!previousUserMessage?.content) return;
-
-  messages.value.push({
-    id: nextId(),
-    role: 'assistant',
-    type: 'text',
-    content: generateAssistantReply(previousUserMessage.content.replace(/^\[(对话模式|任务模式)\]\s*/, ''), previousUserMessage.content),
-  });
 }
 
 function isFileGenerationRequest(content: string) {
@@ -1381,11 +1287,6 @@ function formatNow() {
   });
 }
 
-function clearStepTimers() {
-  stepTimers.forEach((timer) => window.clearTimeout(timer));
-  stepTimers = [];
-}
-
 function clearTaskTimer(taskId: string) {
   const progressTimer = taskProgressTimers.get(taskId);
   const finishTimer = taskFinishTimers.get(taskId);
@@ -1410,7 +1311,6 @@ onBeforeUnmount(() => {
     recognition.value.abort();
   }
   clearHistoryLongPressTimer();
-  clearStepTimers();
   clearAllTaskTimers();
 });
 
@@ -1622,6 +1522,8 @@ defineExpose({
             <div class="chat-bubble__content">{{ message.content }}</div>
           </template>
 
+          <div v-if="message.role === 'assistant'" class="assistant-disclaimer">内容由AI提供，仅供参考</div>
+
           <div v-if="message.role === 'assistant'" class="assistant-actions" aria-label="AI 回复操作">
             <button
               class="assistant-actions__button"
@@ -1644,18 +1546,10 @@ defineExpose({
             <button
               class="assistant-actions__button"
               type="button"
-              aria-label="重试"
-              @click="retryAssistantMessage(messageIndex)"
-            >
-              <Refresh2 width="14" height="14" />
-            </button>
-            <button
-              class="assistant-actions__button"
-              type="button"
               aria-label="复制"
               @click="copyAssistantMessage(message)"
             >
-              <Share width="14" height="14" />
+              <Order width="14" height="14" />
             </button>
           </div>
         </article>
@@ -1893,11 +1787,33 @@ defineExpose({
             </button>
           </div>
 
-          <div class="history-drawer__section-title">历史对话</div>
+          <div class="history-drawer__section-head">
+            <div class="history-drawer__section-title">历史对话</div>
+            <div class="history-drawer__mode-switch" role="tablist" aria-label="历史对话来源">
+              <button
+                type="button"
+                :class="{ 'history-drawer__mode-tab--active': activeHistoryMode === 'desktop' }"
+                role="tab"
+                :aria-selected="activeHistoryMode === 'desktop'"
+                @click="setActiveHistoryMode('desktop')"
+              >
+                电脑
+              </button>
+              <button
+                type="button"
+                :class="{ 'history-drawer__mode-tab--active': activeHistoryMode === 'cloud' }"
+                role="tab"
+                :aria-selected="activeHistoryMode === 'cloud'"
+                @click="setActiveHistoryMode('cloud')"
+              >
+                云端
+              </button>
+            </div>
+          </div>
 
           <div class="history-drawer__list">
             <div
-              v-for="item in historyItems"
+              v-for="item in filteredHistoryItems"
               :key="item.id"
               class="history-drawer__row"
             >
@@ -1930,7 +1846,6 @@ defineExpose({
               >
                 <Top v-if="item.pinned" class="history-drawer__pin-icon" color="#3B6FF5" width="13" height="13" />
                 <div class="history-drawer__item-title">{{ item.title }}</div>
-                <span class="history-drawer__item-mode">{{ historyModeLabel(item.mode) }}</span>
               </button>
               <div v-if="activeHistoryActionId === item.id" class="history-drawer__actions" @click.stop>
                 <button type="button" @click="togglePinHistoryConversation(item.id)">
@@ -2055,59 +1970,5 @@ defineExpose({
       </section>
     </nut-popup>
 
-    <nut-popup
-      :visible="showCloudModal"
-      position="bottom"
-      round
-      safe-area-inset-bottom
-      teleport-disable
-      :close-on-click-overlay="false"
-      pop-class="cloud-popup"
-      @update:visible="showCloudModal = $event"
-    >
-      <section class="cloud-modal" aria-label="云端环境创建步骤">
-        <div class="cloud-modal__handle"></div>
-        <h2 class="cloud-modal__title">正在构建云端环境</h2>
-        <p class="cloud-modal__desc">一键云端部署，无缝接入微信。创建预计耗时 1 分钟。</p>
-
-        <div class="cloud-steps">
-          <article v-for="step in steps" :key="step.id" class="cloud-step">
-            <div class="cloud-step__line"></div>
-            <div
-              class="cloud-step__icon"
-              :class="{
-                'cloud-step__icon--active': step.status === 'active',
-                'cloud-step__icon--done': step.status === 'done',
-              }"
-            >
-              <Checked v-if="step.status === 'done'" color="#fff" width="16" height="16" />
-            </div>
-            <div class="cloud-step__content">
-              <div
-                class="cloud-step__label"
-                :class="{
-                  'cloud-step__label--active': step.status === 'active',
-                  'cloud-step__label--done': step.status === 'done',
-                }"
-              >
-                {{ step.label }}
-              </div>
-            </div>
-            <div v-if="step.estimate" class="cloud-step__eta">{{ step.estimate }}</div>
-          </article>
-        </div>
-
-        <nut-button
-          class="cloud-modal__enter"
-          block
-          shape="round"
-          :type="canEnterCloud ? 'primary' : 'default'"
-          :disabled="!canEnterCloud"
-          @click="enterConversation"
-        >
-          {{ progressText }}
-        </nut-button>
-      </section>
-    </nut-popup>
   </section>
 </template>

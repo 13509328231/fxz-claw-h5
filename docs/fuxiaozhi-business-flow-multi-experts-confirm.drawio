@@ -1,0 +1,186 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram id="fuxiaozhi-business-flow" name="福小智业务流程图">
+    <mxGraphModel dx="1454" dy="1070" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="2100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=34;fontStyle=1;fontColor=#0f172a;" value="福小智业务流程图" vertex="1">
+          <mxGeometry height="50" width="520" x="80" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=17;fontColor=#475569;" value="扫码进入小程序后，完成登录与偏好配置，系统为用户匹配若干个专属专家，并同步到电脑端「我的专家」。" vertex="1">
+          <mxGeometry height="34" width="960" x="80" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scan" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#eff6ff;strokeColor=#60a5fa;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="用户扫码进入&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;打开福小智小程序&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="245" x="120" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="logged" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=2;fontSize=21;fontStyle=1;fontColor=#1e293b;shadow=1;" value="是否已登录？&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;检查登录态&lt;/font&gt;" vertex="1">
+          <mxGeometry height="138" width="270" x="465" y="197" as="geometry" />
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-2" edge="1" parent="1" source="login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-3" connectable="0" parent="ATCNc16YpuqJmrwvjvnb-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;完成登录&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.4685" y="-5" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="login" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#fff7ed;strokeColor=#fb923c;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="登录页面&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;完成授权或登录&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="245" x="835" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="ZCeziRhN1-U_0NWQmvA1-3" edge="1" parent="1" source="activated" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="chat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="484" />
+              <mxPoint x="70" y="1441" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ZCeziRhN1-U_0NWQmvA1-4" connectable="0" parent="ZCeziRhN1-U_0NWQmvA1-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b style=&quot;&quot;&gt;是，进入专家对话&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.6701" y="-4" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="activated" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=2;fontSize=21;fontStyle=1;fontColor=#1e293b;shadow=1;" value="是否已激活？&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;查询用户状态&lt;/font&gt;" vertex="1">
+          <mxGeometry height="138" width="270" x="465" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="选择身份&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;客户经理 / 网格经理 / 科室经理等&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="230" x="125" y="735" as="geometry" />
+        </mxCell>
+        <mxCell id="interest" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="选择兴趣标签&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;学习 / 办公 / 编程等&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="230" x="485" y="735" as="geometry" />
+        </mxCell>
+        <mxCell id="name" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="补充偏好配置&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;目标、风格、使用场景&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="230" x="845" y="735" as="geometry" />
+        </mxCell>
+        <mxCell id="profile" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f5f3ff;strokeColor=#a78bfa;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="保存用户画像&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;身份 + 标签 + 偏好配置&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="300" x="240" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="generate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f5f3ff;strokeColor=#a78bfa;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="匹配专属专家&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;生成若干个专家推荐&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="320" x="660" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="ZCeziRhN1-U_0NWQmvA1-1" edge="1" parent="1" source="home" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;" target="tuneExperts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="home" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#eff6ff;strokeColor=#60a5fa;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="匹配结果确认页&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;专家列表 + 适配技能&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="330" x="435" y="1090" as="geometry" />
+        </mxCell>
+        <mxCell id="ZCeziRhN1-U_0NWQmvA1-2" edge="1" parent="1" source="tuneExperts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2;" target="expertNicknames">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tuneExperts" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="微调专家属性&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;人设、技能、排序等&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="250" x="250" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="expertNicknames" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="配置专家昵称&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;逐个确认专家名称&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="250" x="700" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="chat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#eff6ff;strokeColor=#60a5fa;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="选择专家并对话&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;与当前专家沟通&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="260" x="150" y="1395" as="geometry" />
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-4" edge="1" parent="1" source="adjust" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="persona">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-5" edge="1" parent="1" source="adjust" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="addSkill">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="adjust" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=2;fontSize=21;fontStyle=1;fontColor=#1e293b;shadow=1;" value="要求调整专家配置&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;识别当前专家配置变更&lt;/font&gt;" vertex="1">
+          <mxGeometry height="136" width="270" x="590" y="1373" as="geometry" />
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-8" edge="1" parent="1" source="persona" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="saveConfig">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="persona" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#fff1f2;strokeColor=#fb7185;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="变更人设&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;口吻、角色、工作方式&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="230" x="465" y="1575" as="geometry" />
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-7" edge="1" parent="1" source="addSkill" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="saveConfig">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="addSkill" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#fff1f2;strokeColor=#fb7185;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="增/删技能&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;新增用户需要的能力&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="230" x="820" y="1575" as="geometry" />
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-6" edge="1" parent="1" source="saveConfig" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="1495" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ATCNc16YpuqJmrwvjvnb-10" edge="1" parent="1" source="saveConfig" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;dashed=1;dashPattern=8 8;" target="sync">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="saveConfig" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f5f3ff;strokeColor=#a78bfa;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="保存当前专家配置&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;向用户反馈调整完成&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="330" x="590" y="1750" as="geometry" />
+        </mxCell>
+        <mxCell id="sync" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="同步到电脑端&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;确认后同步，修改后也同步&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="300" x="605" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="myExperts" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ecfdf5;strokeColor=#34d399;strokeWidth=2;fontSize=22;fontStyle=1;fontColor=#1e293b;shadow=1;" value="我的专家展示&lt;br&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;展示若干个专属专家&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="300" x="185" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="scan" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="logged" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="logged" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;fontSize=16;fontStyle=1;" target="login" value="否">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="logged" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;fontSize=16;fontStyle=1;" target="activated" value="是">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="activated" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;fontSize=16;fontStyle=1;" target="identity" value="否，进入引导">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="685" />
+              <mxPoint x="240" y="685" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="identity" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="interest" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="interest" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="name" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="name" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="profile" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="885" />
+              <mxPoint x="390" y="885" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="profile" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="generate" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="generate" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="home" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="1058" />
+              <mxPoint x="600" y="1058" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="expertNicknames" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;fontSize=16;fontStyle=1;" target="chat" value="确认后进入使用">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="825" y="1340" />
+              <mxPoint x="280" y="1340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="chat" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="adjust" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="expertNicknames" style="endArrow=block;html=1;rounded=0;dashed=1;strokeColor=#64748b;strokeWidth=2.3;" target="sync" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1110" y="1251" />
+              <mxPoint x="1110" y="1985" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="sync" style="endArrow=block;html=1;rounded=0;strokeColor=#334155;strokeWidth=2.6;" target="myExperts" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

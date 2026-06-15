@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#334155"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <style>
+      .bg { fill: #f7f8fb; }
+      .lane { fill: #ffffff; stroke: #d9e0ea; stroke-width: 1.5; }
+      .laneTitle { font: 700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; }
+      .laneSub { font: 400 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #64748b; }
+      .node { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; filter: url(#shadow); }
+      .nodeBlue { fill: #eff6ff; stroke: #60a5fa; }
+      .nodeGreen { fill: #ecfdf5; stroke: #34d399; }
+      .nodeOrange { fill: #fff7ed; stroke: #fb923c; }
+      .nodePurple { fill: #f5f3ff; stroke: #a78bfa; }
+      .nodeRed { fill: #fff1f2; stroke: #fb7185; }
+      .decision { fill: #ffffff; stroke: #94a3b8; stroke-width: 2; filter: url(#shadow); }
+      .title { font: 800 42px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #475569; }
+      .text { font: 600 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #1e293b; }
+      .small { font: 400 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #475569; }
+      .label { font: 700 15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #334155; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+      .arrowSoft { fill: none; stroke: #64748b; stroke-width: 2.2; marker-end: url(#arrow); stroke-dasharray: 7 7; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="1000"/>
+
+  <text class="title" x="80" y="82">福小智新用户激活与云端助理生成业务流程</text>
+  <text class="subtitle" x="80" y="120">用户扫码进入小程序，完成登录与激活后，系统生成专属云端助理，并同步到电脑端「我的专家」。</text>
+
+  <rect class="lane" x="70" y="165" width="1460" height="185" rx="18"/>
+  <text class="laneTitle" x="100" y="208">小程序端</text>
+  <text class="laneSub" x="100" y="234">扫码、登录、引导激活、进入对话首页</text>
+
+  <rect class="lane" x="70" y="385" width="1460" height="185" rx="18"/>
+  <text class="laneTitle" x="100" y="428">用户画像 / 专家服务</text>
+  <text class="laneSub" x="100" y="454">保存画像、生成或匹配云端助理、维护专家配置</text>
+
+  <rect class="lane" x="70" y="605" width="1460" height="185" rx="18"/>
+  <text class="laneTitle" x="100" y="648">对话服务</text>
+  <text class="laneSub" x="100" y="674">绑定默认助理、处理普通对话、识别并执行专家调整</text>
+
+  <rect class="lane" x="70" y="825" width="1460" height="105" rx="18"/>
+  <text class="laneTitle" x="100" y="868">电脑端</text>
+  <text class="laneSub" x="100" y="894">我的专家展示与多端同步</text>
+
+  <rect class="node nodeBlue" x="270" y="205" width="170" height="82" rx="14"/>
+  <text class="text" x="355" y="240" text-anchor="middle">扫码进入</text>
+  <text class="small" x="355" y="264" text-anchor="middle">小程序入口</text>
+
+  <path class="decision" d="M555 195 L655 246 L555 297 L455 246 Z"/>
+  <text class="text" x="555" y="240" text-anchor="middle">已登录？</text>
+  <text class="small" x="555" y="264" text-anchor="middle">检查登录态</text>
+
+  <rect class="node nodeOrange" x="740" y="205" width="170" height="82" rx="14"/>
+  <text class="text" x="825" y="240" text-anchor="middle">登录页面</text>
+  <text class="small" x="825" y="264" text-anchor="middle">完成授权/登录</text>
+
+  <path class="decision" d="M1025 195 L1125 246 L1025 297 L925 246 Z"/>
+  <text class="text" x="1025" y="240" text-anchor="middle">已激活？</text>
+  <text class="small" x="1025" y="264" text-anchor="middle">查询用户状态</text>
+
+  <rect class="node nodeBlue" x="1230" y="205" width="190" height="82" rx="14"/>
+  <text class="text" x="1325" y="240" text-anchor="middle">对话首页</text>
+  <text class="small" x="1325" y="264" text-anchor="middle">默认专属助理</text>
+
+  <rect class="node nodeGreen" x="215" y="425" width="190" height="92" rx="14"/>
+  <text class="text" x="310" y="460" text-anchor="middle">选择身份</text>
+  <text class="small" x="310" y="486" text-anchor="middle">学生/职场/家长等</text>
+
+  <rect class="node nodeGreen" x="470" y="425" width="190" height="92" rx="14"/>
+  <text class="text" x="565" y="460" text-anchor="middle">选择兴趣</text>
+  <text class="small" x="565" y="486" text-anchor="middle">学习/办公/育儿等</text>
+
+  <rect class="node nodeGreen" x="725" y="425" width="190" height="92" rx="14"/>
+  <text class="text" x="820" y="460" text-anchor="middle">助理命名</text>
+  <text class="small" x="820" y="486" text-anchor="middle">用户自定义名称</text>
+
+  <rect class="node nodePurple" x="980" y="425" width="190" height="92" rx="14"/>
+  <text class="text" x="1075" y="460" text-anchor="middle">保存画像</text>
+  <text class="small" x="1075" y="486" text-anchor="middle">身份 + 标签 + 名称</text>
+
+  <rect class="node nodePurple" x="1235" y="425" width="220" height="92" rx="14"/>
+  <text class="text" x="1345" y="460" text-anchor="middle">生成云端助理</text>
+  <text class="small" x="1345" y="486" text-anchor="middle">匹配人设与技能</text>
+
+  <rect class="node nodeBlue" x="230" y="645" width="220" height="92" rx="14"/>
+  <text class="text" x="340" y="680" text-anchor="middle">绑定默认助理</text>
+  <text class="small" x="340" y="706" text-anchor="middle">进入后直接对话</text>
+
+  <rect class="node nodeBlue" x="535" y="645" width="190" height="92" rx="14"/>
+  <text class="text" x="630" y="680" text-anchor="middle">用户对话</text>
+  <text class="small" x="630" y="706" text-anchor="middle">提问/沟通/使用技能</text>
+
+  <path class="decision" d="M870 628 L990 691 L870 754 L750 691 Z"/>
+  <text class="text" x="870" y="684" text-anchor="middle">调整助理？</text>
+  <text class="small" x="870" y="710" text-anchor="middle">识别人设/技能意图</text>
+
+  <rect class="node nodeRed" x="1065" y="628" width="185" height="126" rx="14"/>
+  <text class="text" x="1158" y="664" text-anchor="middle">变更配置</text>
+  <text class="small" x="1158" y="692" text-anchor="middle">变更人设</text>
+  <text class="small" x="1158" y="716" text-anchor="middle">增加技能</text>
+  <text class="small" x="1158" y="740" text-anchor="middle">删除技能</text>
+
+  <rect class="node nodePurple" x="1315" y="645" width="170" height="92" rx="14"/>
+  <text class="text" x="1400" y="680" text-anchor="middle">保存配置</text>
+  <text class="small" x="1400" y="706" text-anchor="middle">反馈调整完成</text>
+
+  <rect class="node nodeGreen" x="1150" y="847" width="260" height="62" rx="14"/>
+  <text class="text" x="1280" y="872" text-anchor="middle">电脑端「我的专家」</text>
+  <text class="small" x="1280" y="896" text-anchor="middle">展示同一个云端助理</text>
+
+  <path class="arrow" d="M440 246 L455 246"/>
+  <path class="arrow" d="M655 246 L740 246"/>
+  <text class="label" x="690" y="232" text-anchor="middle">否</text>
+  <path class="arrow" d="M910 246 L925 246"/>
+  <path class="arrow" d="M1125 246 L1230 246"/>
+  <text class="label" x="1170" y="232" text-anchor="middle">是</text>
+
+  <path class="arrow" d="M555 297 C555 355 310 358 310 425"/>
+  <text class="label" x="448" y="358" text-anchor="middle">已登录但未激活</text>
+
+  <path class="arrow" d="M1025 297 C1025 350 310 350 310 425"/>
+  <text class="label" x="755" y="338" text-anchor="middle">否，进入引导</text>
+
+  <path class="arrow" d="M405 471 L470 471"/>
+  <path class="arrow" d="M660 471 L725 471"/>
+  <path class="arrow" d="M915 471 L980 471"/>
+  <path class="arrow" d="M1170 471 L1235 471"/>
+
+  <path class="arrow" d="M1345 425 C1345 360 1325 350 1325 287"/>
+  <path class="arrow" d="M1325 287 L1325 287"/>
+
+  <path class="arrow" d="M1325 287 C1325 560 340 525 340 645"/>
+  <path class="arrow" d="M450 691 L535 691"/>
+  <path class="arrow" d="M725 691 L750 691"/>
+
+  <path class="arrow" d="M990 691 L1065 691"/>
+  <text class="label" x="1028" y="676" text-anchor="middle">是</text>
+  <path class="arrow" d="M1250 691 L1315 691"/>
+  <path class="arrow" d="M1400 645 C1400 590 630 585 630 645"/>
+
+  <path class="arrowSoft" d="M870 754 C870 808 630 806 630 737"/>
+  <text class="label" x="742" y="806" text-anchor="middle">否，继续普通对话</text>
+
+  <path class="arrowSoft" d="M1345 517 C1345 650 1280 720 1280 847"/>
+  <path class="arrowSoft" d="M1400 737 C1400 800 1280 800 1280 847"/>
+</svg>

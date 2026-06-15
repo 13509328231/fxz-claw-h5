@@ -7,23 +7,24 @@ import {
   Edit,
   HeartFill,
   Link,
-  Photograph,
   PlayStart,
   PlayStop,
   PoweroffCircleFill,
-  Scan,
   Service,
   Setting,
   Tips,
 } from '@nutui/icons-vue';
-import { computed, h, ref, watchEffect } from 'vue';
+import { computed, h, onBeforeUnmount, ref, watchEffect } from 'vue';
 import { myFiles, type MyFileItem, type MyFileType } from '@/data/myFiles';
 
-type ViewKey = 'home' | 'settings' | 'devices' | 'security' | 'preferences' | 'help' | 'task-edit' | 'task-records';
+type ViewKey = 'home' | 'settings' | 'devices' | 'security' | 'preferences' | 'help' | 'task-edit' | 'task-records' | 'file-folder';
 type SecurityMode = 'basic' | 'explore' | 'developer';
 type TabKey = 'tasks' | 'files';
 type DeviceType = '云上' | '电脑';
 type PreferenceKey = 'tone';
+type ScheduleMode = 'daily' | 'interval' | 'once';
+type IntervalUnit = 'hours' | 'minutes';
+type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
 interface NavPayload {
   title: string;
@@ -91,16 +92,26 @@ const activeTaskId = ref<string | null>(null);
 const activeFileActionName = ref<string | null>(null);
 const actionSheetTaskId = ref<string | null>(null);
 const editingTaskId = ref<string | null>(null);
+const isMinePaneScrolling = ref(false);
 const expandedRecordIds = ref<string[]>([]);
 const taskDraft = ref({
   title: '',
-  schedule: '',
   requirements: '',
+  scheduleMode: 'daily' as ScheduleMode,
+  dailyTime: '09:00',
+  weekdays: [] as WeekdayKey[],
+  startDate: '',
+  endDate: '',
+  intervalValue: 1,
+  intervalUnit: 'hours' as IntervalUnit,
+  onceDate: '',
+  onceTime: '09:00',
 });
 const expandedTaskSections = ref({
   description: false,
   records: false,
 });
+let minePaneScrollTimer: number | null = null;
 const cloudDevices = ref<ManagedDevice[]>([
   {
     id: 'cloud-default',
@@ -129,6 +140,17 @@ const desktopDevices = ref<ManagedDevice[]>([
     desc: '最近使用：05/28 14:02',
   },
 ]);
+const weekdayOptions: { key: WeekdayKey; label: string; shortLabel: string }[] = [
+  { key: 'mon', label: '周一', shortLabel: '一' },
+  { key: 'tue', label: '周二', shortLabel: '二' },
+  { key: 'wed', label: '周三', shortLabel: '三' },
+  { key: 'thu', label: '周四', shortLabel: '四' },
+  { key: 'fri', label: '周五', shortLabel: '五' },
+  { key: 'sat', label: '周六', shortLabel: '六' },
+  { key: 'sun', label: '周日', shortLabel: '日' },
+];
+const allWeekdays = weekdayOptions.map((item) => item.key);
+const workdayKeys: WeekdayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri'];
 const draggingDesktopDeviceId = ref<string | null>(null);
 const expandedHelpSections = ref<string[]>(['产品入门']);
 const activeHelpDoc = ref<ActiveHelpDoc | null>(null);
@@ -381,6 +403,10 @@ const recordTask = computed(() => tasks.value.find((task) => task.id === activeT
 const actionSheetTask = computed(() => tasks.value.find((task) => task.id === actionSheetTaskId.value) ?? null);
 const editingTask = computed(() => tasks.value.find((task) => task.id === editingTaskId.value) ?? null);
 const currentFolderLabel = computed(() => currentFolder.value ?? '我的文件');
+const activeFolderFiles = computed(() => {
+  if (!currentFolder.value) return [];
+  return myFiles.find((item) => item.name === currentFolder.value)?.children ?? [];
+});
 
 const viewTitle = computed(() => {
   if (view.value === 'task-edit') {
@@ -389,6 +415,10 @@ const viewTitle = computed(() => {
 
   if (view.value === 'task-records') {
     return '执行记录';
+  }
+
+  if (view.value === 'file-folder') {
+    return currentFolder.value ?? '文件夹';
   }
 
   if (view.value === 'help' && activeHelpDoc.value) {
@@ -422,6 +452,12 @@ watchEffect(() => {
   });
 });
 
+onBeforeUnmount(() => {
+  if (minePaneScrollTimer !== null) {
+    window.clearTimeout(minePaneScrollTimer);
+  }
+});
+
 function openView(next: ViewKey) {
   if (next === 'help') {
     activeHelpDoc.value = null;
@@ -444,6 +480,11 @@ function handleNavBack() {
   if (view.value === 'task-edit') {
     view.value = 'home';
     editingTaskId.value = null;
+    return;
+  }
+
+  if (view.value === 'file-folder') {
+    closeFolder();
     return;
   }
 
@@ -512,6 +553,8 @@ function openHelpDoc(sectionTitle: string, title: string) {
 function openFolder(item: MyFileItem) {
   if (item.type === 'folder') {
     currentFolder.value = item.name;
+    activeTab.value = 'files';
+    view.value = 'file-folder';
   }
 
   activeFileActionName.value = null;
@@ -520,6 +563,21 @@ function openFolder(item: MyFileItem) {
 function closeFolder() {
   currentFolder.value = null;
   activeFileActionName.value = null;
+  activeTab.value = 'files';
+  view.value = 'home';
+}
+
+function handleMinePaneScroll() {
+  isMinePaneScrolling.value = true;
+
+  if (minePaneScrollTimer !== null) {
+    window.clearTimeout(minePaneScrollTimer);
+  }
+
+  minePaneScrollTimer = window.setTimeout(() => {
+    isMinePaneScrolling.value = false;
+    minePaneScrollTimer = null;
+  }, 800);
 }
 
 function openTaskDetail(taskId: string) {
@@ -550,10 +608,11 @@ function openTaskEditor(task: TaskItem) {
   actionSheetTaskId.value = null;
   activeTaskId.value = null;
   editingTaskId.value = task.id;
+  const scheduleDraft = parseScheduleDraft(task.schedule);
   taskDraft.value = {
     title: task.title,
-    schedule: task.schedule,
     requirements: task.requirements,
+    ...scheduleDraft,
   };
   view.value = 'task-edit';
 }
@@ -564,11 +623,110 @@ function saveTaskEditor() {
 
   task.title = taskDraft.value.title.trim() || task.title;
   task.name = task.title;
-  task.schedule = taskDraft.value.schedule.trim() || task.schedule;
+  task.schedule = buildScheduleLabel();
   task.requirements = taskDraft.value.requirements.trim() || task.requirements;
   showToast.success('任务已保存');
   view.value = 'home';
   editingTaskId.value = null;
+}
+
+function parseScheduleDraft(schedule: string) {
+  const time = normalizeTime(schedule.match(/(\d{1,2}:\d{2})/)?.[1] ?? '09:00');
+  const draft = {
+    scheduleMode: 'daily' as ScheduleMode,
+    dailyTime: time,
+    weekdays: [...allWeekdays] as WeekdayKey[],
+    startDate: '',
+    endDate: '',
+    intervalValue: 1,
+    intervalUnit: 'hours' as IntervalUnit,
+    onceDate: '',
+    onceTime: time,
+  };
+
+  if (/工作日/.test(schedule)) {
+    draft.weekdays = [...workdayKeys];
+  }
+
+  const singleWeekday = schedule.match(/每周([一二三四五六日天])/);
+  if (singleWeekday?.[1]) {
+    const weekdayMap: Record<string, WeekdayKey> = {
+      一: 'mon',
+      二: 'tue',
+      三: 'wed',
+      四: 'thu',
+      五: 'fri',
+      六: 'sat',
+      日: 'sun',
+      天: 'sun',
+    };
+    draft.weekdays = [weekdayMap[singleWeekday[1]]];
+  }
+
+  const intervalMatch = schedule.match(/每\s*(\d+)\s*(小时|分钟)/);
+  if (intervalMatch) {
+    draft.scheduleMode = 'interval';
+    draft.intervalValue = Number(intervalMatch[1]) || 1;
+    draft.intervalUnit = intervalMatch[2] === '分钟' ? 'minutes' : 'hours';
+  }
+
+  const onceMatch = schedule.match(/(\d{4}-\d{2}-\d{2})/);
+  if (/单次/.test(schedule) || onceMatch) {
+    draft.scheduleMode = 'once';
+    draft.onceDate = onceMatch?.[1] ?? '';
+    draft.onceTime = time;
+  }
+
+  return draft;
+}
+
+function normalizeTime(value: string) {
+  const [hour = '09', minute = '00'] = value.split(':');
+  return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
+}
+
+function setScheduleMode(mode: ScheduleMode) {
+  taskDraft.value.scheduleMode = mode;
+  if (!taskDraft.value.weekdays.length) {
+    taskDraft.value.weekdays = [...allWeekdays];
+  }
+}
+
+function toggleWeekday(weekday: WeekdayKey) {
+  const selected = taskDraft.value.weekdays;
+  taskDraft.value.weekdays = selected.includes(weekday)
+    ? selected.filter((item) => item !== weekday)
+    : [...selected, weekday];
+}
+
+function formatWeekdayLabel(weekdays: WeekdayKey[]) {
+  if (weekdays.length === allWeekdays.length) return '';
+  if (weekdays.length === workdayKeys.length && workdayKeys.every((day) => weekdays.includes(day))) {
+    return '，工作日';
+  }
+  return `，${weekdayOptions.filter((item) => weekdays.includes(item.key)).map((item) => item.label).join('、')}`;
+}
+
+function formatDateRange() {
+  const { startDate, endDate } = taskDraft.value;
+  if (!startDate && !endDate) return '';
+  if (startDate && endDate) return `，${startDate} 至 ${endDate}`;
+  if (startDate) return `，自 ${startDate} 起`;
+  return `，至 ${endDate}`;
+}
+
+function buildScheduleLabel() {
+  if (taskDraft.value.scheduleMode === 'once') {
+    return `单次 ${[taskDraft.value.onceDate, taskDraft.value.onceTime].filter(Boolean).join(' ')}`.trim();
+  }
+
+  if (taskDraft.value.scheduleMode === 'interval') {
+    const value = Math.max(1, Number(taskDraft.value.intervalValue) || 1);
+    const unit = taskDraft.value.intervalUnit === 'minutes' ? '分钟' : '小时';
+    return `每 ${value} ${unit}${formatWeekdayLabel(taskDraft.value.weekdays)}${formatDateRange()}`;
+  }
+
+  return `每天 ${taskDraft.value.dailyTime}${formatWeekdayLabel(taskDraft.value.weekdays)}${formatDateRange()}`;
 }
 
 function toggleTaskActions(taskId: string) {
@@ -650,14 +808,6 @@ function handleDesktopDeviceDrop(targetDeviceId: string) {
 
 function handleDesktopDeviceDragEnd() {
   draggingDesktopDeviceId.value = null;
-}
-
-function fileIcon(type: MyFileType) {
-  if (type === 'folder') return Category;
-  if (type === 'png') return Photograph;
-  if (type === 'pdf') return Scan;
-  if (type === 'excel') return Service;
-  return Link;
 }
 
 function toggleFileActions(item: MyFileItem) {
@@ -793,7 +943,11 @@ defineExpose({
   <section class="page profile-page" :class="{ 'profile-page--home': view === 'home' }">
     <template v-if="view === 'task-records' && recordTask">
       <section class="task-records-page">
-        <div class="mine-pane-scroll">
+        <div
+          class="mine-pane-scroll"
+          :class="{ 'mine-pane-scroll--scrolling': isMinePaneScrolling }"
+          @scroll.passive="handleMinePaneScroll"
+        >
           <div class="task-records-panel">
             <header class="task-records-header">
               <div class="task-records-header__label">任务名称</div>
@@ -841,7 +995,11 @@ defineExpose({
     </template>
     <template v-else-if="activeTask">
       <section class="task-detail-page">
-        <div class="mine-pane-scroll">
+        <div
+          class="mine-pane-scroll"
+          :class="{ 'mine-pane-scroll--scrolling': isMinePaneScrolling }"
+          @scroll.passive="handleMinePaneScroll"
+        >
           <section class="task-detail-panel task-detail-panel--page">
             <article class="task-detail-card">
               <div class="task-detail-card__top">
@@ -925,22 +1083,185 @@ defineExpose({
     </template>
     <template v-else-if="view === 'task-edit' && editingTask">
       <section class="task-edit-page">
-        <div class="mine-pane-scroll">
+        <div
+          class="mine-pane-scroll"
+          :class="{ 'mine-pane-scroll--scrolling': isMinePaneScrolling }"
+          @scroll.passive="handleMinePaneScroll"
+        >
           <form class="task-edit-form" @submit.prevent="saveTaskEditor">
             <label class="task-edit-field">
               <span>任务标题</span>
               <input v-model="taskDraft.title" type="text" autocomplete="off" />
             </label>
             <label class="task-edit-field">
-              <span>执行时间</span>
-              <input v-model="taskDraft.schedule" type="text" autocomplete="off" />
-            </label>
-            <label class="task-edit-field">
               <span>任务描述</span>
               <textarea v-model="taskDraft.requirements" rows="6"></textarea>
             </label>
+            <section class="task-edit-field task-schedule-config">
+              <span>执行频率配置</span>
+              <div class="task-schedule-mode" aria-label="执行频率">
+                <button
+                  class="task-schedule-mode__option"
+                  :class="{ 'task-schedule-mode__option--active': taskDraft.scheduleMode === 'daily' }"
+                  type="button"
+                  @click="setScheduleMode('daily')"
+                >
+                  每天
+                </button>
+                <button
+                  class="task-schedule-mode__option"
+                  :class="{ 'task-schedule-mode__option--active': taskDraft.scheduleMode === 'interval' }"
+                  type="button"
+                  @click="setScheduleMode('interval')"
+                >
+                  按间隔
+                </button>
+                <button
+                  class="task-schedule-mode__option"
+                  :class="{ 'task-schedule-mode__option--active': taskDraft.scheduleMode === 'once' }"
+                  type="button"
+                  @click="setScheduleMode('once')"
+                >
+                  单次
+                </button>
+              </div>
+
+              <template v-if="taskDraft.scheduleMode === 'daily'">
+                <label class="task-schedule-control">
+                  <span>执行时间</span>
+                  <input v-model="taskDraft.dailyTime" type="time" />
+                </label>
+                <div class="task-schedule-block">
+                  <div class="task-schedule-block__label">执行星期</div>
+                  <div class="task-weekday-grid">
+                    <button
+                      v-for="weekday in weekdayOptions"
+                      :key="weekday.key"
+                      class="task-weekday"
+                      :class="{ 'task-weekday--active': taskDraft.weekdays.includes(weekday.key) }"
+                      type="button"
+                      @click="toggleWeekday(weekday.key)"
+                    >
+                      {{ weekday.shortLabel }}
+                    </button>
+                  </div>
+                </div>
+                <div class="task-schedule-range">
+                  <label class="task-schedule-control">
+                    <span>开始时间</span>
+                    <input v-model="taskDraft.startDate" type="date" />
+                  </label>
+                  <label class="task-schedule-control">
+                    <span>结束时间</span>
+                    <input v-model="taskDraft.endDate" type="date" />
+                  </label>
+                </div>
+              </template>
+
+              <template v-else-if="taskDraft.scheduleMode === 'interval'">
+                <div class="task-schedule-interval">
+                  <label class="task-schedule-control task-schedule-control--number">
+                    <span>间隔</span>
+                    <input v-model.number="taskDraft.intervalValue" min="1" type="number" inputmode="numeric" />
+                  </label>
+                  <label class="task-schedule-control task-schedule-control--unit">
+                    <span>单位</span>
+                    <select v-model="taskDraft.intervalUnit" aria-label="间隔单位">
+                      <option value="hours">小时</option>
+                      <option value="minutes">分钟</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="task-schedule-block">
+                  <div class="task-schedule-block__label">执行星期</div>
+                  <div class="task-weekday-grid">
+                    <button
+                      v-for="weekday in weekdayOptions"
+                      :key="weekday.key"
+                      class="task-weekday"
+                      :class="{ 'task-weekday--active': taskDraft.weekdays.includes(weekday.key) }"
+                      type="button"
+                      @click="toggleWeekday(weekday.key)"
+                    >
+                      {{ weekday.shortLabel }}
+                    </button>
+                  </div>
+                </div>
+                <div class="task-schedule-range">
+                  <label class="task-schedule-control">
+                    <span>开始时间</span>
+                    <input v-model="taskDraft.startDate" type="date" />
+                  </label>
+                  <label class="task-schedule-control">
+                    <span>结束时间</span>
+                    <input v-model="taskDraft.endDate" type="date" />
+                  </label>
+                </div>
+              </template>
+
+              <template v-else>
+                <div class="task-schedule-range">
+                  <label class="task-schedule-control">
+                    <span>选择日期</span>
+                    <input v-model="taskDraft.onceDate" type="date" />
+                  </label>
+                  <label class="task-schedule-control">
+                    <span>时间</span>
+                    <input v-model="taskDraft.onceTime" type="time" />
+                  </label>
+                </div>
+              </template>
+            </section>
             <button class="task-edit-save" type="submit">保存</button>
           </form>
+        </div>
+      </section>
+    </template>
+    <template v-else-if="view === 'file-folder'">
+      <section class="file-folder-page">
+        <div
+          class="mine-pane-scroll"
+          :class="{ 'mine-pane-scroll--scrolling': isMinePaneScrolling }"
+          @scroll.passive="handleMinePaneScroll"
+        >
+          <div class="file-panel file-panel--page">
+            <article
+              v-for="item in activeFolderFiles"
+              :key="item.name"
+              class="file-item"
+              @click="openFolder(item)"
+            >
+              <div class="file-item__left">
+                <span class="file-type-icon" :class="`file-type-icon--${item.type}`" aria-hidden="true">
+                  <span v-if="item.type !== 'folder'" class="file-type-icon__label">{{ item.type }}</span>
+                </span>
+                <span class="file-item__text">
+                  <span class="file-item__name">{{ item.name }}</span>
+                  <span v-if="item.type !== 'folder'" class="file-item__time">创建于 {{ item.createdAt }}</span>
+                </span>
+              </div>
+              <ArrowRight
+                v-if="item.type === 'folder'"
+                width="14"
+                height="14"
+                color="#9CA3AF"
+              />
+              <div v-else class="file-item__actions" @click.stop>
+                <button
+                  class="file-item__more"
+                  type="button"
+                  aria-label="文件操作"
+                  @click="toggleFileActions(item)"
+                >
+                  ...
+                </button>
+                <div v-if="activeFileActionName === item.name" class="file-action-menu">
+                  <button type="button" @click="downloadFile(item)">下载</button>
+                  <button type="button" @click="quoteFileToChat(item)">引用到对话</button>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
     </template>
@@ -957,101 +1278,122 @@ defineExpose({
             </div>
           </div>
           <button class="profile-card__setting" type="button" @click="openView('settings')">
-          <Setting width="18" height="18" color="#6B7280" />
+            <Setting width="18" height="18" color="#64748B" />
           </button>
         </article>
 
         <div class="mine-tabs">
-            <nut-tabs v-model="activeTab" type="smile" color="#3B6FF5" animated-time="0">
-              <nut-tab-pane title="任务" pane-key="tasks">
-                <div class="mine-pane-scroll">
-                  <div class="task-list">
-                    <article
-                      v-for="task in tasks"
-                      :key="task.id"
-                      class="task-card"
-                      @click="openTaskDetail(task.id)"
-                    >
-                      <div class="task-card__header">
-                        <div class="task-card__title-row">
-                          <div class="task-card__title">{{ task.title }}</div>
-                          <span v-if="task.running" class="task-card__status">执行中</span>
-                          <span
-                            class="task-card__device"
-                            :class="`task-card__device--${task.device === '云上' ? 'cloud' : 'desktop'}`"
-                          >
-                            {{ taskDeviceLabel(task.device) }}
-                          </span>
-                        </div>
-                        <div class="task-card__actions" @click.stop>
-                          <button
-                            class="task-card__more"
-                            type="button"
-                            aria-label="任务操作"
-                            @click="toggleTaskActions(task.id)"
-                          >
-                            <span class="task-card__more-dots" aria-hidden="true"></span>
-                          </button>
-                        </div>
-                      </div>
-                      <div class="task-card__meta">
-                        <span>{{ task.schedule }}</span>
-                        <button class="task-card__record-link" type="button" @click.stop="openTaskRecords(task.id)">
-                          <span>已执行 {{ task.executedCount }} 次</span>
-                          <ArrowRight width="13" height="13" color="#6B7280" />
-                        </button>
-                      </div>
-                    </article>
-                  </div>
-                </div>
-              </nut-tab-pane>
-
-              <nut-tab-pane title="文件" pane-key="files">
-                <div class="mine-pane-scroll">
-                  <div class="file-panel">
-                    <div v-if="currentFolder" class="file-breadcrumb" @click="closeFolder">
-                      返回上级 / {{ currentFolder }}
-                    </div>
-                    <article
-                      v-for="item in currentFiles"
-                      :key="item.name"
-                      class="file-item"
-                      @click="openFolder(item)"
-                    >
-                      <div class="file-item__left">
-                        <component :is="fileIcon(item.type)" width="18" height="18" color="#3B6FF5" />
-                        <span class="file-item__text">
-                          <span class="file-item__name">{{ item.name }}</span>
-                          <span v-if="item.type !== 'folder'" class="file-item__time">创建于 {{ item.createdAt }}</span>
-                        </span>
-                      </div>
-                      <ArrowRight
-                        v-if="item.type === 'folder'"
-                        width="14"
-                        height="14"
-                        color="#9CA3AF"
-                      />
-                      <div v-else class="file-item__actions" @click.stop>
-                        <button
-                          class="file-item__more"
-                          type="button"
-                          aria-label="文件操作"
-                          @click="toggleFileActions(item)"
-                        >
-                          ...
-                        </button>
-                        <div v-if="activeFileActionName === item.name" class="file-action-menu">
-                          <button type="button" @click="downloadFile(item)">下载</button>
-                          <button type="button" @click="quoteFileToChat(item)">引用到对话</button>
-                        </div>
-                      </div>
-                    </article>
-                  </div>
-                </div>
-              </nut-tab-pane>
-
-            </nut-tabs>
+          <div class="mine-segment" aria-label="我的页面分类">
+            <button
+              class="mine-segment__option"
+              :class="{ 'mine-segment__option--active': activeTab === 'tasks' }"
+              type="button"
+              @click="activeTab = 'tasks'"
+            >
+              任务
+            </button>
+            <button
+              class="mine-segment__option"
+              :class="{ 'mine-segment__option--active': activeTab === 'files' }"
+              type="button"
+              @click="activeTab = 'files'"
+            >
+              文件
+            </button>
           </div>
+
+          <div
+            v-if="activeTab === 'tasks'"
+            class="mine-pane-scroll"
+            :class="{ 'mine-pane-scroll--scrolling': isMinePaneScrolling }"
+            @scroll.passive="handleMinePaneScroll"
+          >
+            <div class="task-list">
+              <article
+                v-for="task in tasks"
+                :key="task.id"
+                class="task-card"
+                @click="openTaskDetail(task.id)"
+              >
+                <div class="task-card__header">
+                  <div class="task-card__title-row">
+                    <div class="task-card__title">{{ task.title }}</div>
+                    <span v-if="task.running" class="task-card__status">执行中</span>
+                    <span
+                      class="task-card__device"
+                      :class="`task-card__device--${task.device === '云上' ? 'cloud' : 'desktop'}`"
+                    >
+                      {{ taskDeviceLabel(task.device) }}
+                    </span>
+                  </div>
+                  <div class="task-card__actions" @click.stop>
+                    <button
+                      class="task-card__more"
+                      type="button"
+                      aria-label="任务操作"
+                      @click="toggleTaskActions(task.id)"
+                    >
+                      <span class="task-card__more-dots" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="task-card__meta">
+                  <span>{{ task.schedule }}</span>
+                  <button class="task-card__record-link" type="button" @click.stop="openTaskRecords(task.id)">
+                    <span>已执行 {{ task.executedCount }} 次</span>
+                    <ArrowRight width="13" height="13" color="#64748B" />
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div
+            v-else
+            class="mine-pane-scroll"
+            :class="{ 'mine-pane-scroll--scrolling': isMinePaneScrolling }"
+            @scroll.passive="handleMinePaneScroll"
+          >
+            <div class="file-panel">
+              <article
+                v-for="item in currentFiles"
+                :key="item.name"
+                class="file-item"
+                @click="openFolder(item)"
+              >
+                <div class="file-item__left">
+                  <span class="file-type-icon" :class="`file-type-icon--${item.type}`" aria-hidden="true">
+                    <span v-if="item.type !== 'folder'" class="file-type-icon__label">{{ item.type }}</span>
+                  </span>
+                  <span class="file-item__text">
+                    <span class="file-item__name">{{ item.name }}</span>
+                    <span v-if="item.type !== 'folder'" class="file-item__time">创建于 {{ item.createdAt }}</span>
+                  </span>
+                </div>
+                <ArrowRight
+                  v-if="item.type === 'folder'"
+                  width="14"
+                  height="14"
+                  color="#9CA3AF"
+                />
+                <div v-else class="file-item__actions" @click.stop>
+                  <button
+                    class="file-item__more"
+                    type="button"
+                    aria-label="文件操作"
+                    @click="toggleFileActions(item)"
+                  >
+                    ...
+                  </button>
+                  <div v-if="activeFileActionName === item.name" class="file-action-menu">
+                    <button type="button" @click="downloadFile(item)">下载</button>
+                    <button type="button" @click="quoteFileToChat(item)">引用到对话</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
       </div>
     </template>
 
@@ -1378,12 +1720,11 @@ defineExpose({
       <div class="task-action-sheet__panel">
         <div class="task-action-sheet__handle" aria-hidden="true"></div>
         <div class="task-action-sheet__title">{{ actionSheetTask.title }}</div>
-        <button type="button" @click="openTaskEditor(actionSheetTask)">编辑</button>
-        <button type="button" class="task-action-sheet__danger" @click="deleteTask(actionSheetTask)">删除</button>
+        <button type="button" @click="openTaskEditor(actionSheetTask)">编辑任务</button>
         <button type="button" @click="toggleTaskPaused(actionSheetTask)">
-          {{ actionSheetTask.paused ? '恢复' : '暂停' }}
+          {{ actionSheetTask.paused ? '恢复任务' : '暂停任务' }}
         </button>
-        <button type="button" @click="runTaskNow(actionSheetTask)">立即执行</button>
+        <button type="button" class="task-action-sheet__danger" @click="deleteTask(actionSheetTask)">删除任务</button>
         <button class="task-action-sheet__cancel" type="button" @click="closeTaskActions">取消</button>
       </div>
     </div>
